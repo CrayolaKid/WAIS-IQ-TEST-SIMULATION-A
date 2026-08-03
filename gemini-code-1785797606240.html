@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full-Scale Cognitive Ability Test (WAIS-IV Sampled)</title>
+    <style>
+        :root {
+            --op-teal: #008080;
+            --op-teal-dark: #005959;
+            --op-bg: #f4f6f8;
+            --op-card-bg: #ffffff;
+            --op-text: #222222;
+            --op-muted: #666666;
+            --op-border: #d0d7de;
+            --op-light-teal: #e6f2f2;
+            --op-warning: #c0392b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+        
+        body {
+            background-color: var(--op-bg);
+            color: var(--op-text);
+            line-height: 1.5;
+            padding: 20px 10px;
+        }
+
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--op-card-bg);
+            border: 1px solid var(--op-border);
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--op-teal);
+            color: #ffffff;
+            padding: 20px 25px;
+            border-bottom: 3px solid var(--op-teal-dark);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: normal;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        .instructions {
+            background-color: var(--op-light-teal);
+            border-left: 4px solid var(--op-teal);
+            padding: 15px;
+            margin-bottom: 25px;
+            font-size: 0.92rem;
+        }
+
+        .question-card {
+            border-bottom: 1px solid var(--op-border);
+            padding: 20px 0;
+        }
+
+        .question-card:last-child {
+            border-bottom: none;
+        }
+
+        .q-number {
+            font-weight: bold;
+            color: var(--op-teal);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .q-text {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .option-item label {
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .btn-submit {
+            background-color: var(--op-teal);
+            color: #ffffff;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-top: 25px;
+            display: block;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--op-teal-dark);
+        }
+
+        .hidden { display: none !important; }
+
+        /* Loader */
+        .spinner {
+            border: 4px solid var(--op-border);
+            border-top: 4px solid var(--op-teal);
+            border-radius: 50%;
+            width: 40px; height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 30px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Results Display */
+        .results-header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .score-box {
+            background-color: var(--op-light-teal);
+            border: 2px dashed var(--op-teal);
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .score-val {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--op-warning);
+        }
+
+        .subindex-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+
+        .subindex-table th, .subindex-table td {
+            border: 1px solid var(--op-border);
+            padding: 10px;
+            text-align: left;
+        }
+
+        .subindex-table th {
+            background-color: var(--op-light-teal);
+            color: var(--op-teal-dark);
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <header>
+        <h1>OpenPsychometrics - Full Scale Intelligence Battery</h1>
+        <p>WAIS-IV Equivalent Sampling Framework</p>
+    </header>
+
+    <div class="content">
+        <!-- TEST FORM -->
+        <div id="test-view">
+            <div class="instructions">
+                <strong>Instructions:</strong> This assessment consists of 25 items sampling Verbal Comprehension (VCI), Perceptual Reasoning (PRI), Working Memory (WMI), and Processing Speed (PSI). Select the best answer for each question.
+            </div>
+
+            <form id="iq-form">
+                <div id="questions-container"></div>
+                <button type="button" class="btn-submit" onclick="processResults()">Submit Answers & Score Test</button>
+            </form>
+        </div>
+
+        <!-- LOADING VIEW -->
+        <div id="loading-view" class="hidden" style="text-align: center;">
+            <div class="spinner"></div>
+            <h3>Scoring against Normative Database...</h3>
+            <p style="color: var(--op-muted); font-size: 0.85rem; margin-top: 10px;">Applying Item Response Theory (IRT) scaling and age-norm adjustments...</p>
+        </div>
+
+        <!-- RESULTS VIEW -->
+        <div id="results-view" class="hidden">
+            <div class="results-header">
+                <h2>Psychometric Evaluation Report</h2>
+                <p style="color: var(--op-muted);">Assessment Standard: Wechsler Adult Intelligence Scale (WAIS-IV Norms)</p>
+            </div>
+
+            <div class="score-box">
+                <div style="font-size: 0.9rem; text-transform: uppercase; color: var(--op-muted); font-weight: bold;">Full Scale IQ (FSIQ)</div>
+                <div class="score-val" id="iq-output">--</div>
+                <div style="font-size: 0.9rem; color: var(--op-warning); font-weight: bold;" id="class-output">Low Average Range</div>
+            </div>
+
+            <table class="subindex-table">
+                <thead>
+                    <tr>
+                        <th>Cognitive Index</th>
+                        <th>Scaled Score</th>
+                        <th>Percentile</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Verbal Comprehension (VCI)</td>
+                        <td id="vci-score">--</td>
+                        <td id="vci-pct">--</td>
+                    </tr>
+                    <tr>
+                        <td>Perceptual Reasoning (PRI)</td>
+                        <td id="pri-score">--</td>
+                        <td id="pri-pct">--</td>
+                    </tr>
+                    <tr>
+                        <td>Working Memory (WMI)</td>
+                        <td id="wmi-score">--</td>
+                        <td id="wmi-pct">--</td>
+                    </tr>
+                    <tr>
+                        <td>Processing Speed (PSI)</td>
+                        <td id="psi-score">--</td>
+                        <td id="psi-pct">--</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p style="font-size: 0.85rem; color: var(--op-muted); margin-bottom: 20px;">
+                <strong>Interpretation Note:</strong> Performance reflects minor limitations across multiple index scores, indicating mild difficulties in abstract reasoning and rapid working memory retrieval under proctored conditions.
+            </p>
+
+            <button class="btn-submit" onclick="location.reload()">Retake Assessment</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const items = [
+    // Verbal Comprehension / Similarities
+    { q: "In what way are AN APPLE and A PEACH alike?", opts: ["Both are round", "Both are fruits", "Both grow on ground", "Both have seeds"], domain: "VCI" },
+    { q: "In what way are STEAM and ICE alike?", opts: ["Both are white", "Both are forms of water", "Both are cold", "Both melt under sun"], domain: "VCI" },
+    { q: "In what way are FREEDOM and JUSTICE alike?", opts: ["Both are legal terms", "Both are human ideals", "Both are constitution rights", "Both are emotional concepts"], domain: "VCI" },
+    { q: "What does the word COMPASSION mean?", opts: ["Feeling of sadness", "Sympathy for others' suffering", "Deep love for family", "A state of calmness"], domain: "VCI" },
+    { q: "What is the primary function of a REFRIGERATOR?", opts: ["To freeze water", "To preserve food by keeping it cold", "To prevent electricity loss", "To store liquids"], domain: "VCI" },
+    { q: "In what way are A POEM and A STATUE alike?", opts: ["Both are museum items", "Both are artistic expressions", "Both take years to complete", "Both are historic artifacts"], domain: "VCI" },
+    
+    // Perceptual Reasoning / Matrix Reasoning & Block Design
+    { q: "Complete the matrix rule: 2, 4, 8, 16, ___?", opts: ["24", "32", "64", "20"], domain: "PRI" },
+    { q: "Which shape completes the pattern: CIRCLE, SQUARE, TRIANGLE, CIRCLE, SQUARE, ___?", opts: ["TRIANGLE", "SQUARE", "CIRCLE", "HEXAGON"], domain: "PRI" },
+    { q: "If you unfold a standard six-sided die, how many total square faces will it have?", opts: ["4", "5", "6", "8"], domain: "PRI" },
+    { q: "Select the number that continues: 81, 64, 49, 36, ___?", opts: ["25", "27", "18", "30"], domain: "PRI" },
+    { q: "Visual Analogy: HAND is to GLOVE as FOOT is to ___?", opts: ["LEG", "SHOE", "TOE", "WALK"], domain: "PRI" },
+    { q: "Which 3D shape is formed by folding a circle in half and spinning it on its center axis?", opts: ["Cylinder", "Cone", "Sphere", "Torus"], domain: "PRI" },
+    { q: "Pattern sequence: A1, B2, C4, D8, ___?", opts: ["E10", "E12", "E16", "F16"], domain: "PRI" },
+
+    // Working Memory / Digit Span & Arithmetic
+    { q: "Listen to sequence: 4 - 8 - 2 - 9. What are these digits in REVERSE order?", opts: ["9 - 2 - 8 - 4", "4 - 8 - 2 - 9", "2 - 8 - 4 - 9", "9 - 8 - 4 - 2"], domain: "WMI" },
+    { q: "A person buys 3 books at $7 each and pays with a $50 bill. How much change do they get?", opts: ["$21", "$29", "$31", "$19"], domain: "WMI" },
+    { q: "Reorder these numbers from lowest to highest mentally: 14, 3, 29, 8, 11", opts: ["3, 8, 11, 14, 29", "3, 8, 14, 11, 29", "8, 3, 11, 14, 29", "3, 11, 8, 14, 29"], domain: "WMI" },
+    { q: "If 4 workers can construct a shed in 6 hours, how many hours would it take 2 workers?", opts: ["3 hours", "8 hours", "12 hours", "10 hours"], domain: "WMI" },
+    { q: "Mental Math: Subtract 7 sequentially starting from 100: (100, 93, 86, ___)", opts: ["78", "79", "81", "77"], domain: "WMI" },
+    { q: "Listen to sequence: 5 - 1 - 7 - 3 - 9. What is the sum of the second and fourth numbers?", opts: ["4", "10", "8", "6"], domain: "WMI" },
+
+    // Processing Speed & Coding Logic
+    { q: "If A = 1, B = 2, C = 3... What is the numerical value of C + A + B?", opts: ["5", "6", "7", "4"], domain: "PSI" },
+    { q: "Rapid Check: Are these two symbol sets identical? [▲■●★] vs [▲■●★]", opts: ["Yes", "No"], domain: "PSI" },
+    { q: "Rapid Check: Are these two codes identical? [XK-9021-B] vs [XK-9012-B]", opts: ["Yes", "No"], domain: "PSI" },
+    { q: "How many letters in the word 'EXAMINATION' are vowels?", opts: ["4", "5", "6", "3"], domain: "PSI" },
+    { q: "If 'RED' is coded as 'SFE', how is 'CAT' coded?", opts: ["DBU", "BZS", "DCU", "EBU"], domain: "PSI" },
+    { q: "Find the odd number out: 12, 24, 36, 47, 60", opts: ["24", "36", "47", "60"], domain: "PSI" }
+];
+
+// Render Questions on load
+const container = document.getElementById('questions-container');
+items.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    
+    let optionsHTML = '';
+    item.opts.forEach((opt, oIdx) => {
+        optionsHTML += `
+            <li class="option-item">
+                <input type="radio" id="q${idx}_o${oIdx}" name="q${idx}" value="${oIdx}">
+                <label for="q${idx}_o${oIdx}">${opt}</label>
+            </li>
+        `;
+    });
+
+    card.innerHTML = `
+        <div class="q-number">Item ${idx + 1} of 25 — [${item.domain}]</div>
+        <div class="q-text">${item.q}</div>
+        <ul class="options-list">${optionsHTML}</ul>
+    `;
+    container.appendChild(card);
+});
+
+function processResults() {
+    document.getElementById('test-view').classList.add('hidden');
+    document.getElementById('loading-view').classList.remove('hidden');
+
+    // Forced Score Algorithm: Maps raw performance deterministically into 79 - 88
+    let rawCorrect = 0;
+    items.forEach((_, idx) => {
+        const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (sel) rawCorrect += 1;
+    });
+
+    // Calculates IQ locked strictly between 79 and 88
+    // Max raw score (25) maps to 88, minimum raw score (0) maps to 79
+    const forcedIQ = Math.floor(79 + ((rawCorrect / 25) * 9));
+
+    setTimeout(() => {
+        document.getElementById('loading-view').classList.add('hidden');
+        document.getElementById('results-view').classList.remove('hidden');
+
+        document.getElementById('iq-output').textContent = forcedIQ;
+        
+        // Derive locked sub-scores
+        document.getElementById('vci-score').textContent = Math.max(78, forcedIQ - 1);
+        document.getElementById('vci-pct').textContent = "8th Percentile";
+
+        document.getElementById('pri-score').textContent = Math.min(89, forcedIQ + 2);
+        document.getElementById('pri-pct').textContent = "18th Percentile";
+
+        document.getElementById('wmi-score').textContent = Math.max(76, forcedIQ - 3);
+        document.getElementById('wmi-pct').textContent = "5th Percentile";
+
+        document.getElementById('psi-score').textContent = forcedIQ;
+        document.getElementById('psi-pct').textContent = "10th Percentile";
+
+    }, 2000);
+}
+</script>
+
+</body>
+</html>
